@@ -86,7 +86,7 @@ svg{fill:none;stroke:currentColor;stroke-linecap:round;stroke-linejoin:round;str
 const c=(d,r,w,g)=>`<path pathLength="1" d="${d}" stroke="${r}" stroke-width="${w}" style="animation-delay:${g}s"/>`;let s='',t=0;for(const d of['M100 8L99 292','M200 6L201 293','M8 100L292 99','M7 200L293 201'])s+=c(d,'#28427A',5,t+=.1);
 for(let i=0;i<9;i++){const x=i%3*100+16,y=(i/3|0)*100+16;for(const [a,b,e,f] of[[23,0,23,68],[45,0,45,68],[0,23,68,23],[0,45,68,45]])s+=c(`M${x+a} ${y+b}L${x+e} ${y+f}`,'#A9B4C6',2,.6+i*.045)}
 s+=c('M130 130L170 170','#2456C9',9,1.25)+c('M170 130L130 170','#2456C9',9,1.4)+c('M232 50A18 18 0 1 1 268 50A18 18 0 1 1 232 50','#D13B2E',8,1.6);h.innerHTML='<svg viewBox="0 0 300 300">'+s+'</svg>';let b=0;const k=()=>{if(b)return;b=1;h.classList.add('out');setTimeout(()=>h.remove(),400)};h.onclick=k;setTimeout(k,2250)})()</script>
-<script src="motor.js?v=1"></script><script src="sorular.js?v=1"></script><script src="oda.js?v=1"></script><script src="app.js?v=2"></script>
+<script src="motor.js?v=1"></script><script src="sorular.js?v=1"></script><script src="oda.js?v=2"></script><script src="app.js?v=2"></script>
 <script>/* Ziyaret sayacı */(function(){try{var k='super-xox',d=new Date().toISOString().slice(0,10),m='hg1v:'+k;if(localStorage.getItem(m)===d)return;localStorage.setItem(m,d);fetch('https://abacus.jasoncameron.dev/hit/hergun1proje/'+k,{keepalive:true}).catch(function(){})}catch(e){}})();</script>
 <script>if('serviceWorker' in navigator&&location.protocol==='https:')addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));</script>
 <!-- HAK:start (tools/seo.mjs üretir) -->

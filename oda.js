@@ -23,7 +23,7 @@ const CSS = `.oda{position:fixed;inset:0;z-index:2147480000;display:grid;place-i
 const RENK = ['#2f7bff', '#e8443a', '#1fa35b', '#f2a100', '#9a4de0', '#00a6b8', '#e0569b', '#7a6a52'];
 
 class Oda {
-  constructor(a) { this.a = { max: 8, min: 2, baslik: 'Arkadaşlarınla oyna', acik: 'Odayı kur, linki gönder. Linke dokunan yanına gelir.', basla: 'Başla', ...a }; this.D = {}; this.K = new Map(); this.O = []; this.ev = 0; this.kod = ''; this.ac = 0; this.oyunda = 0; this.ad = temiz(dep.oku('hg1:ad'));
+  constructor(a) { this.a = { max: 8, min: 2, baslik: 'Arkadaşlarınla oyna', acik: 'Odayı kur, linki gönder. Linke dokunan yanına gelir.', basla: 'Başla', ...a }; this.D = {}; this.K = new Map(); this.O = []; this.sira = []; this.ev = 0; this.kod = ''; this.ac = 0; this.oyunda = 0; this.ad = temiz(dep.oku('hg1:ad'));
     try { this.kid = sessionStorage.getItem('hg1:kid') || rast(8); sessionStorage.setItem('hg1:kid', this.kid); } catch { this.kid = rast(8); }
     addEventListener('pagehide', e => { if (!e.persisted) this.#veda(); }); document.addEventListener('visibilitychange', () => { if (!document.hidden) this.#uyan(); }); }
   static link() { const m = new URLSearchParams(location.search).get('oda'); return m ? m.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 8) : ''; }
@@ -48,18 +48,18 @@ class Oda {
       c.on('data', m => { c.son = simdi(); if (!m || typeof m.t !== 'string') return; if (m.t === '_dolu') return son(Error('dolu')); if (m.t === '_kim') { this.kid = m.v; try { sessionStorage.setItem('hg1:kid', m.v); } catch { } return; } if (m.t === '_liste') { this.O = m.v.L; this.oyunda = m.v.o; if (!bit) { bit = 1; clearTimeout(zm); this.c = c; this.ac = 1; ok(); } this.#ver('liste', this.O); this.#lobi(); return; } if (m.t === '_tok' || this.c !== c) return; if (m.t === '_son') { this.#bitir('ev'); return; } this.#ver(m.t, m.v, 'h'); });
       const kop = () => { if (this.c === c) this.#koptu(); else son(Error('kapandi')); }; c.on('close', kop); c.on('error', kop); }); }); }
   async #koptu() { if (this.bitti || this.ev || this.deniyor) return; this.deniyor = 1; this.ac = 0; this.c = null; this.#ver('hat', 0); this.#serit('Bağlantı koptu, yeniden bağlanıyor'); const t0 = simdi(); let uz = 0;
-    while (!this.bitti && simdi() - t0 < 90000) { try { await this.#bagla(this.kod); break; } catch { uz++; await new Promise(r => setTimeout(r, Math.min(4000, 700 * uz))); } } this.deniyor = 0; if (this.bitti) return; if (this.ac) { this.#serit(''); this.#ver('hat', 1); } else this.#bitir('hat'); }
+    while (!this.bitti && simdi() - t0 < 90000) { try { await this.#bagla(this.kod); break; } catch { uz++; await new Promise(r => setTimeout(r, Math.min(4000, 700 * uz))); } } this.deniyor = 0; if (this.bitti) return; if (this.ac) { this.#serit(''); const S = this.sira; this.sira = []; for (const m of S) this.c?.send(m); this.#ver('hat', 1); } else this.#bitir('hat'); }
   #bitir(n) { if (this.bitti) return; this.#serit(''); this.kapat(); this.#ver('bitti', n); }
   #saat() { clearInterval(this.sz); this.sz = setInterval(() => { const t = simdi(); if (this.ev) { this.yolla('_tok'); for (const [k, c] of this.K) if (t - c.son > 14000) this.#dus(k); } else if (this.c) { this.yolla('_tok'); if (t - this.c.son > 14000) { const c = this.c; this.#koptu(); c.close(); } } }, 3000); }
   #uyan() { if (!this.kod || this.bitti) return; if (this.ev) { const t = simdi(); for (const c of this.K.values()) c.son = t; this.#tanit(); } else if (this.c) { this.c.son = Math.max(this.c.son, simdi() - 9000); this.yolla('_tok'); } }
   // ev sahibi: herkese ya da tek kişiye; arkadaş: ev sahibine
-  yolla(t, v, id, hr) { const m = { t, v }; if (this.ev) { if (id) { const c = this.K.get(id); if (c?.open) c.send(m); } else for (const [k, c] of this.K) if (k !== hr && c.open) c.send(m); } else if (this.c?.open) this.c.send(m); }
+  yolla(t, v, id, hr) { const m = { t, v }; if (this.ev) { if (id) { const c = this.K.get(id); if (c?.open) c.send(m); } else for (const [k, c] of this.K) if (k !== hr && c.open) c.send(m); } else if (this.c?.open) this.c.send(m); else if (this.kod && !this.bitti && t[0] !== '_' && this.sira.length < 60) this.sira.push(m); } // kopukken yapılan hamle dönünce gider
   // hat doluysa sık konum paketi atlanır, eskisi kuyrukta beklemesin
   dolu(id) { const c = this.ev ? this.K.get(id) : this.c; return c ? (c.dataChannel?.bufferedAmount || 0) + (c.bufferSize || 0) * 16000 > 3500 : true; }
   sik(t, f) { for (const k of this.ev ? this.K.keys() : ['h']) if (!this.dolu(k)) this.yolla(t, typeof f === 'function' ? f(k) : f, this.ev ? k : undefined); }
   oyun(v) { this.oyunda = v ? 1 : 0; if (this.ev) { if (!v) this.O = this.O.filter(o => o.var); this.#liste(); } }
   #veda() { if (!this.kod || this.bitti) return; this.yolla(this.ev ? '_son' : '_cik'); }
-  kapat() { this.#veda(); this.bitti = 1; this.ac = 0; this.oyunda = 0; clearInterval(this.sz); clearTimeout(this.tz); this.#serit(''); const p = this.p; setTimeout(() => { try { p?.destroy(); } catch { } }, 300); this.p = this.c = null; this.K.clear(); this.O = []; this.kod = ''; this.pencereKapat(); }
+  kapat() { this.#veda(); this.bitti = 1; this.ac = 0; this.oyunda = 0; clearInterval(this.sz); clearTimeout(this.tz); this.#serit(''); const p = this.p; setTimeout(() => { try { p?.destroy(); } catch { } }, 300); this.p = this.c = null; this.K.clear(); this.O = []; this.sira = []; this.kod = ''; this.pencereKapat(); }
   /* ---- pencere ---- */
   #serit(t) { let e = document.querySelector('.o-hat'); if (!t) return e?.remove(); if (!e) { e = document.createElement('div'); e.className = 'o-hat'; e.setAttribute('role', 'status'); document.body.append(e); } e.textContent = t; }
   bildir(t, ms = 2600) { this.#serit(t); clearTimeout(this.bz); this.bz = setTimeout(() => { if (!this.deniyor) this.#serit(''); }, ms); }
